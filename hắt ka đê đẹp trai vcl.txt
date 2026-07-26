@@ -1,0 +1,118 @@
+-- // Cấu hình bảo mật & Liên kết
+local KEY_URL = "https://raw.githubusercontent.com/trongvule39-art/keyMini/refs/heads/main/keymini.txt"
+local TARGET_SCRIPT = "https://pastefy.app/LzoyEKco/raw"
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+
+-- // Hàm lấy key từ GitHub
+local function fetchKey()
+    local success, result = pcall(function()
+        return game:HttpGet(KEY_URL)
+    end)
+    if success then
+        return result:gsub("^%s*(.-)%s*$", "%1")
+    end
+    return nil
+end
+
+-- // Giao diện Nhập Key
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KeySystemGui"
+ScreenGui.Parent = CoreGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 320, 0, 160)
+MainFrame.Position = UDim2.new(0.5, -160, 0.5, -80)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 8)
+UICorner.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "HỆ THỐNG XÁC THỰC KEY"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.Font = Enum.Font.GothamBold
+Title.Parent = MainFrame
+
+local TextBox = Instance.new("TextBox")
+TextBox.Size = UDim2.new(0.85, 0, 0, 35)
+TextBox.Position = UDim2.new(0.075, 0, 0.35, 0)
+TextBox.PlaceholderText = "Nhập key của bạn vào đây..."
+TextBox.Text = ""
+TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+TextBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+TextBox.TextSize = 14
+TextBox.Font = Enum.Font.Gotham
+TextBox.Parent = MainFrame
+
+local TextBoxCorner = Instance.new("UICorner")
+TextBoxCorner.CornerRadius = UDim.new(0, 6)
+TextBoxCorner.Parent = TextBox
+
+local SubmitBtn = Instance.new("TextButton")
+SubmitBtn.Size = UDim2.new(0.85, 0, 0, 35)
+SubmitBtn.Position = UDim2.new(0.075, 0, 0.68, 0)
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
+SubmitBtn.Text = "XÁC NHẬN"
+SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SubmitBtn.TextSize = 14
+SubmitBtn.Font = Enum.Font.GothamBold
+SubmitBtn.Parent = MainFrame
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.CornerRadius = UDim.new(0, 6)
+BtnCorner.Parent = SubmitBtn
+
+-- // Xử lý sự kiện bấm nút xác thực
+SubmitBtn.MouseButton1Click:Connect(function()
+    local userKey = TextBox.Text
+    local correctKey = fetchKey()
+
+    if not correctKey then
+        SubmitBtn.Text = "Lỗi kết nối tới server key!"
+        task.wait(2)
+        SubmitBtn.Text = "XÁC NHẬN"
+        return
+    end
+
+    if userKey == correctKey then
+        -- Xóa bảng nhập key
+        ScreenGui:Destroy()
+        
+        -- Chạy script chính
+        local successLoad, err = pcall(function()
+            loadstring(game:HttpGet(TARGET_SCRIPT))()
+        end)
+        
+        if not successLoad then
+            warn("Lỗi khi chạy script chính: " .. tostring(err))
+            return
+        end
+
+        -- // Chỉ giữ lại tính năng kiểm tra thay đổi Key trên GitHub
+        task.spawn(function()
+            while task.wait(3) do
+                if not LocalPlayer or not LocalPlayer.Parent then break end
+                
+                local latestKey = fetchKey()
+                if latestKey and latestKey ~= correctKey then
+                    LocalPlayer:Kick("Lỗi hệ thống")
+                    break
+                end
+            end
+        end)
+
+    else
+        SubmitBtn.Text = "Key không chính xác!"
+        task.wait(1.5)
+        SubmitBtn.Text = "XÁC NHẬN"
+    end
+end)
