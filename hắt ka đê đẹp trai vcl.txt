@@ -1,118 +1,248 @@
--- // Cấu hình bảo mật & Liên kết
-local KEY_URL = "https://raw.githubusercontent.com/trongvule39-art/keyMini/refs/heads/main/keymini.txt"
-local TARGET_SCRIPT = "https://pastefy.app/LzoyEKco/raw"
-
+-- =========================================================================
+-- TỰ TẠO GIAO DIỆN RIÊNG (CUSTOM UI LIBRARY) - TRỌNG VŨ HUB
+-- =========================================================================
+local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
-local CoreGui = game:GetService("CoreGui")
 
--- // Hàm lấy key từ GitHub
-local function fetchKey()
-    local success, result = pcall(function()
-        return game:HttpGet(KEY_URL)
-    end)
-    if success then
-        return result:gsub("^%s*(.-)%s*$", "%1")
-    end
-    return nil
+-- Xóa giao diện cũ nếu có để tránh trùng lặp
+if CoreGui:FindFirstChild("TrongVuHubGui") then
+    CoreGui.TrongVuHubGui:Destroy()
 end
 
--- // Giao diện Nhập Key
+-- Khởi tạo ScreenGui chính
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "KeySystemGui"
+ScreenGui.Name = "TrongVuHubGui"
 ScreenGui.Parent = CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
+-- Khung cửa sổ chính (Main Frame)
 local MainFrame = Instance.new("Frame")
-MainFrame.Size = UDim2.new(0, 320, 0, 160)
-MainFrame.Position = UDim2.new(0.5, -160, 0.5, -80)
-MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-MainFrame.BorderSizePixel = 0
+MainFrame.Name = "MainFrame"
 MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 45) -- Tông màu tối, sang trọng
+MainFrame.Position = UDim2.new(0.5, -175, 0.5, -200)
+MainFrame.Size = UDim2.new(0, 350, 0, 400)
+MainFrame.Active = true
+MainFrame.Draggable = true -- Cho phép kéo thả cửa sổ bằng chuột
 
+-- Bo góc khung chính
 local UICorner = Instance.new("UICorner")
 UICorner.CornerRadius = UDim.new(0, 8)
 UICorner.Parent = MainFrame
 
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 0, 40)
-Title.BackgroundTransparency = 1
-Title.Text = "HỆ THỐNG XÁC THỰC KEY"
-Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-Title.TextSize = 16
-Title.Font = Enum.Font.GothamBold
-Title.Parent = MainFrame
+-- Viền Rainbow động cho MainFrame
+local MainStroke = Instance.new("UIStroke")
+MainStroke.Thickness = 2
+MainStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+MainStroke.Parent = MainFrame
 
-local TextBox = Instance.new("TextBox")
-TextBox.Size = UDim2.new(0.85, 0, 0, 35)
-TextBox.Position = UDim2.new(0.075, 0, 0.35, 0)
-TextBox.PlaceholderText = "Nhập key của bạn vào đây..."
-TextBox.Text = ""
-TextBox.TextColor3 = Color3.fromRGB(255, 255, 255)
-TextBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-TextBox.TextSize = 14
-TextBox.Font = Enum.Font.Gotham
-TextBox.Parent = MainFrame
+-- Thanh Tiêu Đề (Title Bar)
+local TitleBar = Instance.new("Frame")
+TitleBar.Name = "Title"
+TitleBar.Parent = MainFrame
+TitleBar.BackgroundColor3 = Color3.fromRGB(45, 42, 65)
+TitleBar.Size = UDim2.new(1, 0, 0, 35)
 
-local TextBoxCorner = Instance.new("UICorner")
-TextBoxCorner.CornerRadius = UDim.new(0, 6)
-TextBoxCorner.Parent = TextBox
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 8)
+TitleCorner.Parent = TitleBar
 
-local SubmitBtn = Instance.new("TextButton")
-SubmitBtn.Size = UDim2.new(0.85, 0, 0, 35)
-SubmitBtn.Position = UDim2.new(0.075, 0, 0.68, 0)
-SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 170, 255)
-SubmitBtn.Text = "XÁC NHẬN"
-SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-SubmitBtn.TextSize = 14
-SubmitBtn.Font = Enum.Font.GothamBold
-SubmitBtn.Parent = MainFrame
+-- Chỉnh sửa phần bo góc phía dưới của Title cho phẳng
+local FixCorner = Instance.new("Frame")
+FixCorner.Parent = TitleBar
+FixCorner.BackgroundColor3 = Color3.fromRGB(45, 42, 65)
+FixCorner.BorderSizePixel = 0
+FixCorner.Position = UDim2.new(0, 0, 1, -5)
+FixCorner.Size = UDim2.new(1, 0, 0, 5)
 
-local BtnCorner = Instance.new("UICorner")
-BtnCorner.CornerRadius = UDim.new(0, 6)
-BtnCorner.Parent = SubmitBtn
+-- Tiêu đề Text
+local TitleText = Instance.new("TextLabel")
+TitleText.Parent = TitleBar
+TitleText.BackgroundTransparency = 1
+TitleText.Position = UDim2.new(0, 12, 0, 0)
+TitleText.Size = UDim2.new(1, -50, 1, 0)
+TitleText.Font = Enum.Font.GothamBold
+TitleText.Text = "Mini City Tycoon | Trọng Vũ Hub"
+TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleText.TextSize = 14
+TitleText.TextXAlignment = Enum.TextXAlignment.Left
 
--- // Xử lý sự kiện bấm nút xác thực
-SubmitBtn.MouseButton1Click:Connect(function()
-    local userKey = TextBox.Text
-    local correctKey = fetchKey()
+-- Nút Đóng (Close Button 'X')
+local CloseButton = Instance.new("TextButton")
+CloseButton.Parent = TitleBar
+CloseButton.BackgroundTransparency = 1
+CloseButton.Position = UDim2.new(1, -35, 0, 0)
+CloseButton.Size = UDim2.new(0, 35, 1, 0)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(200, 80, 80)
+CloseButton.TextSize = 14
 
-    if not correctKey then
-        SubmitBtn.Text = "Lỗi kết nối tới server key!"
-        task.wait(2)
-        SubmitBtn.Text = "XÁC NHẬN"
-        return
-    end
+CloseButton.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
 
-    if userKey == correctKey then
-        -- Xóa bảng nhập key
-        ScreenGui:Destroy()
-        
-        -- Chạy script chính
-        local successLoad, err = pcall(function()
-            loadstring(game:HttpGet(TARGET_SCRIPT))()
-        end)
-        
-        if not successLoad then
-            warn("Lỗi khi chạy script chính: " .. tostring(err))
-            return
+-- Khung cuộn chứa danh sách nút bấm (ScrollingFrame)
+local ScrollingFrame = Instance.new("ScrollingFrame")
+ScrollingFrame.Parent = MainFrame
+ScrollingFrame.Active = true
+ScrollingFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 38)
+ScrollingFrame.BorderSizePixel = 0
+ScrollingFrame.Position = UDim2.new(0, 10, 0, 45)
+ScrollingFrame.Size = UDim2.new(1, -20, 1, -55)
+ScrollingFrame.CanvasSize = UDim2.new(0, 0, 0, 600) -- Tự động tăng chiều dài chứa nút
+ScrollingFrame.ScrollBarThickness = 6
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Parent = ScrollingFrame
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout.Padding = UDim.new(0, 8)
+
+-- =========================================================================
+-- HỆ THỐNG HỖ TRỢ TẠO NÚT BẤM VÀ TOGGLE TỰ ĐỘNG
+-- =========================================================================
+local strokesList = {MainStroke}
+
+local function registerStroke(obj)
+    local stroke = Instance.new("UIStroke")
+    stroke.Thickness = 1.5
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    stroke.Color = Color3.fromRGB(255, 255, 255)
+    stroke.Parent = obj
+    table.insert(strokesList, stroke)
+end
+
+-- Hàm tạo nút bấm (Button)
+local function AddButton(name, callback)
+    local btn = Instance.new("TextButton")
+    btn.Parent = ScrollingFrame
+    btn.BackgroundColor3 = Color3.fromRGB(50, 48, 75)
+    btn.Size = UDim2.new(0, 310, 0, 35)
+    btn.Font = Enum.Font.GothamSemibold
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(240, 240, 240)
+    btn.TextSize = 13
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6)
+    corner.Parent = btn
+
+    registerStroke(btn)
+
+    btn.MouseButton1Click:Connect(function()
+        pcall(callback)
+    end)
+end
+
+-- Hàm tạo nút Bật/Tắt (Toggle)
+local function AddToggle(name, callbackOn, callbackOff)
+    local tgl = Instance.new("TextButton")
+    tgl.Parent = ScrollingFrame
+    tgl.BackgroundColor3 = Color3.fromRGB(50, 48, 75)
+    tgl.Size = UDim2.new(0, 310, 0, 35)
+    tgl.Font = Enum.Font.GothamSemibold
+    tgl.Text = name .. ": [ TẮT ]"
+    tgl.TextColor3 = Color3.fromRGB(240, 240, 240)
+    tgl.TextSize = 13
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 6)
+    corner.Parent = tgl
+
+    registerStroke(tgl)
+
+    local active = false
+    tgl.MouseButton1Click:Connect(function()
+        active = not active
+        if active then
+            tgl.Text = name .. ": [ BẬT ]"
+            tgl.TextColor3 = Color3.fromRGB(100, 255, 100)
+            pcall(callbackOn)
+        else
+            tgl.Text = name .. ": [ TẮT ]"
+            tgl.TextColor3 = Color3.fromRGB(240, 240, 240)
+            pcall(callbackOff)
         end
+    end)
+end
 
-        -- // Chỉ giữ lại tính năng kiểm tra thay đổi Key trên GitHub
-        task.spawn(function()
-            while task.wait(3) do
-                if not LocalPlayer or not LocalPlayer.Parent then break end
-                
-                local latestKey = fetchKey()
-                if latestKey and latestKey ~= correctKey then
-                    LocalPlayer:Kick("Lỗi hệ thống")
-                    break
-                end
+-- =========================================================================
+-- DANH SÁCH TÍNH NĂNG MINI CITY HACK
+-- =========================================================================
+
+AddButton("Level tối đa", function()
+    local currentFileValue = LocalPlayer.CurrentFile.Value
+    LocalPlayer.Data.Files[tostring(currentFileValue)].Level.Value = 67
+end)
+
+AddButton("Vip Miễn Phí", function()
+    LocalPlayer.Data.Passes.Pass_VIP.Value = true
+end)
+
+AddButton("Lấy X2 Level", function()
+    LocalPlayer.Data.Passes.Pass_X2Level.Value = true
+end)
+
+AddButton("Lấy X2 Cash", function()
+    LocalPlayer.Data.Passes.Pass_X2Cash.Value = true
+end)
+
+AddButton("Lấy Sơn (Paint)", function()
+    LocalPlayer.Data.Passes.Pass_Paint.Value = true
+end)
+
+AddButton("Thêm Chiều Cao", function()
+    LocalPlayer.Data.Passes.Pass_MoreHeight.Value = true
+end)
+
+AddButton("Lấy Tắt Lưới", function()
+    LocalPlayer.Data.Passes.Pass_DisableGrid.Value = true
+end)
+
+AddButton("Lấy Tắt Va Chạm", function()
+    LocalPlayer.Data.Passes.Pass_DisableCollision.Value = true
+end)
+
+-- Toggle Trời tối
+AddToggle("Trời tối", function()
+    getgenv().SempreDia = true
+    task.spawn(function()
+        while getgenv().SempreDia do
+            game.Lighting.ClockTime = 6
+            task.wait(1)
+        end
+    end)
+end, function()
+    getgenv().SempreDia = false
+    game.Lighting.ClockTime = 20
+end)
+
+-- Nhãn chữ hiển thị tác giả ở dưới cùng
+local CreditLabel = Instance.new("TextLabel")
+CreditLabel.Parent = ScrollingFrame
+CreditLabel.BackgroundTransparency = 1
+CreditLabel.Size = UDim2.new(0, 310, 0, 30)
+CreditLabel.Font = Enum.Font.GothamItalic
+CreditLabel.Text = "Trọng Vũ Hub"
+CreditLabel.TextColor3 = Color3.fromRGB(170, 150, 220)
+CreditLabel.TextSize = 13
+
+-- =========================================================================
+-- LUỒNG CHẠY HIỆU ỨNG RAINBOW ĐỒNG BỘ TOÀN GIAO DIỆN
+-- =========================================================================
+task.spawn(function()
+    local hue = 0
+    while task.wait(0.01) do
+        hue = hue + 0.005
+        if hue > 1 then hue = 0 end
+        local rainbowColor = Color3.fromHSV(hue, 1, 1)
+
+        for _, stroke in ipairs(strokesList) do
+            if stroke and stroke.Parent then
+                stroke.Color = rainbowColor
             end
-        end)
-
-    else
-        SubmitBtn.Text = "Key không chính xác!"
-        task.wait(1.5)
-        SubmitBtn.Text = "XÁC NHẬN"
+        end
     end
 end)
